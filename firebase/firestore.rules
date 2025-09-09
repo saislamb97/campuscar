@@ -1,0 +1,31 @@
+rules_version='2'
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function authed() { return request.auth != null; }
+    function isOwner(userId) { return authed() && request.auth.uid == userId; }
+    function isAdmin() { return authed() && 'admin' in request.auth.token.roles; }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if authed() && request.resource.id == request.auth.uid;
+      allow update: if isOwner(uid) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /bookings/{id} {
+      allow read: if authed() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if authed() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if authed() && (
+        resource.data.userId == request.auth.uid || isAdmin()
+      );
+    }
+
+    match /uploads/{id} {
+      allow read: if authed() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if authed() && request.resource.data.ownerId == request.auth.uid;
+      allow update, delete: if authed() && (resource.data.ownerId == request.auth.uid || isAdmin());
+    }
+  }
+}

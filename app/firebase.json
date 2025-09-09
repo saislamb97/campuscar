@@ -1,0 +1,1 @@
+{"flutter":{"platforms":{"android":{"default":{"projectId":"campuscar-prod","appId":"1:115678747490:android:548460b1cee422d777aa3b","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"campuscar-prod","configurations":{"android":"1:115678747490:android:548460b1cee422d777aa3b","ios":"1:115678747490:ios:970345a0596e449477aa3b"}}}}}}

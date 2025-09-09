@@ -1,0 +1,25 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function authed() { return request.auth != null; }
+    function isOwner(uid) { return authed() && request.auth.uid == uid; }
+    function isAdmin() { return authed() && request.auth.token.admin == true; }
+
+    // 1) Public assets: anyone can read files under /assets/
+    match /assets/{allPaths=**} {
+      allow read, list: if true;     // public read
+      allow write: if isAdmin();     // only admin can write
+    }
+
+    // 2) User uploads: only the owner or admin can access
+    match /user_uploads/{uid}/{allPaths=**} {
+      allow read, write, list: if isOwner(uid) || isAdmin();
+    }
+
+    // 3) Everything else: admin only
+    match /{allPaths=**} {
+      allow read, write, list: if isAdmin();
+    }
+  }
+}

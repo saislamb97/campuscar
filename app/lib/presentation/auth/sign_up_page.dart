@@ -1,0 +1,62 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../../core/validators.dart';
+import '../../application/auth_controller.dart';
+
+class SignUpPage extends StatefulWidget {
+  const SignUpPage({super.key});
+  @override
+  State<SignUpPage> createState() => _SignUpPageState();
+}
+
+class _SignUpPageState extends State<SignUpPage> {
+  final _form = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  final _pass = TextEditingController();
+  bool _loading = false;
+  final _auth = AuthController();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Create account')),
+      body: ListView(
+        padding: const EdgeInsets.all(24),
+        children: [
+          TextFormField(
+            controller: _email,
+            decoration: const InputDecoration(labelText: 'Email'),
+            validator: Validators.email,
+          ),
+          const SizedBox(height: 12),
+          TextFormField(
+            controller: _pass,
+            decoration: const InputDecoration(labelText: 'Password'),
+            obscureText: true,
+            validator: (v) => Validators.minChars(v, 6),
+          ),
+          const SizedBox(height: 20),
+          FilledButton(
+            onPressed: _loading
+                ? null
+                : () async {
+                    if (!(_form.currentState?.validate() ?? true)) {}
+                    setState(() => _loading = true);
+                    try {
+                      await _auth.signUp(_email.text.trim(), _pass.text);
+                      if (mounted) context.go('/home');
+                    } catch (e) {
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+                      }
+                    } finally {
+                      if (mounted) setState(() => _loading = false);
+                    }
+                  },
+            child: _loading ? const CircularProgressIndicator(strokeWidth: 2) : const Text('Create account'),
+          )
+        ],
+      ),
+    );
+  }
+}
